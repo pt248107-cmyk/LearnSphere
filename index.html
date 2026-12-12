@@ -1,0 +1,1416 @@
+<!DOCTYPE html>c
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnSphere — Interactive Learning Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
+                        <i data-lucide="globe-2" class="w-6 h-6"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900">
+                        Learn<span class="text-brand-600">Sphere</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Nav Links -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#subjects" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Subjects</a>
+                    <a href="#courses" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Courses</a>
+                    <a href="#study-studio" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors flex items-center gap-1.5">
+                        Study Studio
+                        <span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-800 rounded-full">Interactive</span>
+                    </a>
+                </nav>
+
+                <!-- Student Stats & Mobile Menu Button -->
+                <div class="flex items-center gap-3">
+                    <!-- XP / Streak Badge -->
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+                        <div class="flex items-center gap-1 text-amber-600 font-semibold text-xs" title="Daily Learning Streak">
+                            <i data-lucide="flame" class="w-4 h-4 fill-amber-500"></i>
+                            <span id="nav-streak">5 Days</span>
+                        </div>
+                        <div class="w-px h-3.5 bg-slate-300"></div>
+                        <div class="flex items-center gap-1 text-brand-700 font-semibold text-xs" title="Total Mastery Points">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-brand-500"></i>
+                            <span id="nav-xp">450 XP</span>
+                        </div>
+                    </div>
+
+                    <a href="#courses" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-all">
+                        My Learning
+                    </a>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-2">
+            <a href="#subjects" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600">Subjects</a>
+            <a href="#courses" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600">Featured Courses</a>
+            <a href="#study-studio" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600">Interactive Study Studio</a>
+            <div class="pt-2 flex items-center justify-between px-3 border-t border-slate-100">
+                <span class="text-xs font-semibold text-amber-600 flex items-center gap-1"><i data-lucide="flame" class="w-4 h-4"></i> 5 Day Streak</span>
+                <span id="mobile-xp" class="text-xs font-semibold text-brand-600">450 XP Earned</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-brand-50/80 via-white to-slate-50 pt-12 pb-16 sm:pt-20 sm:pb-24">
+            <!-- Decorative Background Shapes -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-200/40 blur-3xl"></div>
+                <div class="absolute top-32 -left-24 w-80 h-80 rounded-full bg-brand-200/40 blur-3xl"></div>
+            </div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-brand-200/80 shadow-sm text-brand-700 text-xs sm:text-sm font-semibold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Interactive Lessons • Self-Paced Mastery • Built-In Flashcards
+                </div>
+
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-slate-900 tracking-tight max-w-4xl mx-auto leading-[1.15]">
+                    Master complex topics through <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-sky-500">active discovery.</span>
+                </h1>
+
+                <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                    Explore curated courses across Mathematics, Science, Computer Science, Literature, and History. Read bite-sized lessons, track your progress, and test yourself with active recall tools.
+                </p>
+
+                <!-- Search Bar & CTA -->
+                <div class="mt-8 sm:mt-10 max-w-2xl mx-auto">
+                    <div class="flex flex-col sm:flex-row gap-3 bg-white p-2 rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-200/90">
+                        <div class="relative flex-1 flex items-center">
+                            <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-3.5 shrink-0"></i>
+                            <input 
+                                type="text" 
+                                id="course-search-input" 
+                                placeholder="Search topics (e.g., Calculus, Python, Astrophysics, Shakespeare)..." 
+                                class="w-full pl-3 pr-4 py-3 text-sm sm:text-base text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
+                                aria-label="Search courses and subjects"
+                            >
+                            <button id="clear-search-btn" class="hidden mr-2 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg" title="Clear search">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <button id="hero-explore-btn" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm sm:text-base shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2 shrink-0">
+                            <span>Explore Courses</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick Search Suggestions -->
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
+                        <span>Popular:</span>
+                        <button type="button" class="quick-tag px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-brand-300 hover:text-brand-600 transition-colors" data-query="Algorithms">Algorithms</button>
+                        <button type="button" class="quick-tag px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-brand-300 hover:text-brand-600 transition-colors" data-query="Quantum">Quantum Physics</button>
+                        <button type="button" class="quick-tag px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-brand-300 hover:text-brand-600 transition-colors" data-query="Calculus">Calculus</button>
+                        <button type="button" class="quick-tag px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-brand-300 hover:text-brand-600 transition-colors" data-query="Renaissance">Renaissance</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Subject Categories -->
+        <section id="subjects" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">Explore by Subject</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Select a discipline to filter courses and study materials.</p>
+                </div>
+                <button id="reset-filter-btn" class="self-start sm:self-auto text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    Show All Subjects
+                </button>
+            </div>
+
+            <!-- Subject Cards Grid -->
+            <div id="subject-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- Featured Courses & Progress Section -->
+        <section id="courses" class="py-12 sm:py-16 bg-white border-y border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">Featured Courses</h2>
+                            <span id="course-count-badge" class="px-2.5 py-0.5 text-xs font-bold bg-brand-100 text-brand-700 rounded-full">6 Courses</span>
+                        </div>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">Click any course to open interactive lessons and track your completion progress.</p>
+                    </div>
+
+                    <!-- Overall Progress Summary Pill -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:px-5 flex items-center gap-4">
+                        <div>
+                            <div class="text-xs font-medium text-slate-500">Overall Curriculum Progress</div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="w-32 sm:w-40 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div id="overall-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 33%"></div>
+                                </div>
+                                <span id="overall-progress-text" class="text-xs font-bold text-slate-800">33%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State (Shown when search has no matches) -->
+                <div id="no-courses-state" class="hidden text-center py-16 px-4 bg-slate-50 rounded-3xl border border-dashed border-slate-300">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-200/70 text-slate-500 flex items-center justify-center mb-4">
+                        <i data-lucide="search-x" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900">No matching courses found</h3>
+                    <p class="text-slate-500 text-sm max-w-md mx-auto mt-1">Try adjusting your search keywords or reset the subject filter to browse all available courses.</p>
+                    <button id="empty-reset-btn" class="mt-5 px-5 py-2.5 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 transition-colors">
+                        Reset All Filters
+                    </button>
+                </div>
+
+                <!-- Courses Grid -->
+                <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Flashcard & Quiz Study Studio -->
+        <section id="study-studio" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
+                    <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i>
+                    Active Recall Lab
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">Interactive Study Studio</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Reinforce your memory right on the page. Flip through concept flashcards or switch to Quiz Mode to earn XP!
+                </p>
+            </div>
+
+            <!-- Studio Control Bar -->
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/90 overflow-hidden">
+                <div class="bg-slate-900 text-white p-4 sm:px-8 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <!-- Deck Selector -->
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <label for="deck-selector" class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0">Study Deck:</label>
+                        <select id="deck-selector" class="w-full sm:w-auto bg-slate-800 text-white text-sm font-medium rounded-xl px-3.5 py-2 border border-slate-700 focus:outline-none focus:border-brand-500">
+                            <option value="all">Mixed Subjects (All Decks)</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Science">Science</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Literature">Literature</option>
+                            <option value="History">History</option>
+                        </select>
+                    </div>
+
+                    <!-- Mode Switcher (Flashcards vs Quiz) -->
+                    <div class="flex items-center bg-slate-800 p-1 rounded-xl w-full sm:w-auto">
+                        <button id="mode-flashcard-btn" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white shadow transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                            Flashcards
+                        </button>
+                        <button id="mode-quiz-btn" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            Quick Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FLASHCARD VIEW -->
+                <div id="flashcard-view" class="p-6 sm:p-10">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-500 mb-4">
+                        <span id="fc-subject-badge" class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 font-semibold">Mathematics</span>
+                        <span id="fc-counter">Card 1 of 10</span>
+                    </div>
+
+                    <!-- Interactive Flip Card -->
+                    <div id="flashcard-box" tabindex="0" role="button" aria-label="Flip flashcard" class="group relative w-full min-h-[260px] sm:min-h-[300px] rounded-2xl border-2 border-slate-200 hover:border-brand-400 bg-gradient-to-br from-white to-slate-50 p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer select-none transition-all shadow-sm hover:shadow-md">
+                        <span id="fc-side-label" class="absolute top-4 left-5 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                            Question / Term
+                        </span>
+                        <span class="absolute top-4 right-5 text-xs text-slate-400 flex items-center gap-1">
+                            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Tap to flip
+                        </span>
+
+                        <p id="fc-content" class="font-display font-bold text-xl sm:text-2xl md:text-3xl text-slate-900 max-w-2xl leading-snug">
+                            Loading card...
+                        </p>
+                        <p id="fc-hint" class="mt-4 text-xs sm:text-sm text-slate-500 italic"></p>
+                    </div>
+
+                    <!-- Flashcard Navigation Controls -->
+                    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                        <button id="fc-prev-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            Previous
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button id="fc-flip-btn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center gap-2 transition-colors">
+                                <i data-lucide="repeat" class="w-4 h-4"></i>
+                                Flip Card
+                            </button>
+                            <button id="fc-mastered-btn" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                                Mark Mastered (+15 XP)
+                            </button>
+                        </div>
+
+                        <button id="fc-next-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition-colors">
+                            Next
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QUIZ VIEW -->
+                <div id="quiz-view" class="hidden p-6 sm:p-10">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-subject-badge" class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold">Subject</span>
+                            <span id="quiz-progress-text" class="text-xs sm:text-sm font-medium text-slate-500">Question 1 of 5</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-emerald-600">
+                            Score: <span id="quiz-score">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Question -->
+                    <h3 id="quiz-question-text" class="font-display font-bold text-lg sm:text-2xl text-slate-900 mb-6 leading-snug">
+                        Question goes here?
+                    </h3>
+
+                    <!-- Answer Options -->
+                    <div id="quiz-options-container" class="space-y-3">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Feedback Banner -->
+                    <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl text-sm font-medium"></div>
+
+                    <!-- Quiz Footer Controls -->
+                    <div class="mt-6 flex items-center justify-between pt-4 border-t border-slate-100">
+                        <button id="quiz-restart-btn" class="text-sm font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            Restart Quiz
+                        </button>
+                        <button id="quiz-next-btn" class="hidden px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold flex items-center gap-1.5 transition-colors">
+                            Next Question
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-800">
+                <div class="md:col-span-2">
+                    <a href="#" class="flex items-center gap-2.5 text-white">
+                        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center">
+                            <i data-lucide="globe-2" class="w-5 h-5"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-xl tracking-tight">LearnSphere</span>
+                    </a>
+                    <p class="mt-4 text-sm text-slate-400 max-w-md leading-relaxed">
+                        Empowering curious minds everywhere with accessible, interactive lessons and active-recall study tools. Built for lifelong learners.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-4">Disciplines</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="#courses" data-footer-subject="Mathematics" class="footer-subject-link hover:text-white transition-colors">Mathematics</a></li>
+                        <li><a href="#courses" data-footer-subject="Science" class="footer-subject-link hover:text-white transition-colors">Natural Sciences</a></li>
+                        <li><a href="#courses" data-footer-subject="Computer Science" class="footer-subject-link hover:text-white transition-colors">Computer Science</a></li>
+                        <li><a href="#courses" data-footer-subject="Literature" class="footer-subject-link hover:text-white transition-colors">World Literature</a></li>
+                        <li><a href="#courses" data-footer-subject="History" class="footer-subject-link hover:text-white transition-colors">World History</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-4">Study Tools</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="#study-studio" class="hover:text-white transition-colors">Active Recall Flashcards</a></li>
+                        <li><a href="#study-studio" class="hover:text-white transition-colors">Self-Assessment Quizzes</a></li>
+                        <li><a href="#courses" class="hover:text-white transition-colors">Progress Tracker</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 LearnSphere Education. All rights reserved.</p>
+                <div class="flex items-center gap-6">
+                    <a href="#subjects" class="hover:text-slate-300 transition-colors">Accessibility</a>
+                    <a href="#courses" class="hover:text-slate-300 transition-colors">Curriculum Standards</a>
+                    <a href="#study-studio" class="hover:text-slate-300 transition-colors">Study Guide</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Course Lesson Modal -->
+    <div id="course-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-fade-in">
+            <!-- Modal Header -->
+            <div class="bg-slate-50 px-6 py-5 border-b border-slate-200 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span id="modal-subject-tag" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-700">Subject</span>
+                        <span id="modal-level-tag" class="text-xs font-medium text-slate-500">Intermediate</span>
+                    </div>
+                    <h3 id="modal-course-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Course Title</h3>
+                </div>
+                <button id="close-modal-btn" aria-label="Close modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body: Lesson Tabs + Interactive Content -->
+            <div class="p-6 sm:p-8">
+                <!-- Progress Bar inside Modal -->
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+                    <span>Course Completion</span>
+                    <span id="modal-progress-label">0% Completed</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                    <div id="modal-progress-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Lesson Selector Pills -->
+                <div id="modal-lesson-tabs" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Lesson buttons injected dynamically -->
+                </div>
+
+                <!-- Active Lesson Content Box -->
+                <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h4 id="lesson-title" class="font-display font-bold text-lg text-slate-900">Lesson 1</h4>
+                        <span id="lesson-duration" class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> 8 min read
+                        </span>
+                    </div>
+                    <p id="lesson-body" class="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
+                        Lesson content loads here...
+                    </p>
+
+                    <!-- Key Takeaway Callout -->
+                    <div class="mt-5 p-4 rounded-xl bg-brand-50/80 border border-brand-200/80 flex items-start gap-3">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-brand-600 shrink-0 mt-0.5"></i>
+                        <div class="text-xs sm:text-sm text-brand-950">
+                            <span class="font-bold">Key Concept:</span> <span id="lesson-takeaway">Takeaway summary</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer Actions -->
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button id="practice-deck-btn" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+                        <i data-lucide="brain-circuit" class="w-4 h-4 text-brand-600"></i>
+                        Practice Subject Flashcards
+                    </button>
+
+                    <button id="toggle-lesson-complete-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>Mark Lesson Complete (+25 XP)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Data & Interactive Logic -->
+    <script>
+        // ==========================================
+        // 1. CURRICULUM & STUDY DATA
+        // ==========================================
+        const subjectsData = [
+            { id: 'All', name: 'All Subjects', icon: 'layout-grid', color: 'bg-slate-100 text-slate-700', ring: 'ring-slate-400' },
+            { id: 'Mathematics', name: 'Mathematics', icon: 'sigma', color: 'bg-blue-100 text-blue-700', ring: 'ring-blue-500' },
+            { id: 'Science', name: 'Science', icon: 'atom', color: 'bg-emerald-100 text-emerald-700', ring: 'ring-emerald-500' },
+            { id: 'Computer Science', name: 'Computer Science', icon: 'cpu', color: 'bg-violet-100 text-violet-700', ring: 'ring-violet-500' },
+            { id: 'Literature', name: 'Literature', icon: 'book-open', color: 'bg-amber-100 text-amber-700', ring: 'ring-amber-500' },
+            { id: 'History', name: 'History', icon: 'landmark', color: 'bg-rose-100 text-rose-700', ring: 'ring-rose-500' }
+        ];
+
+        const coursesData = [
+            {
+                id: 'calc-foundations',
+                title: 'Calculus & Visual Intuition',
+                subject: 'Mathematics',
+                level: 'Intermediate',
+                duration: '4h 30m',
+                instructor: 'Dr. Elena Rostova',
+                description: 'Understand limits, derivatives, and integrals visually without getting lost in dry algebraic memorization.',
+                badgeColor: 'bg-blue-100 text-blue-700',
+                accentGradient: 'from-blue-500 to-cyan-500',
+                lessons: [
+                    {
+                        title: '1. The Paradox of Instantaneous Change',
+                        duration: '10 min',
+                        content: 'Imagine watching a car accelerate along a highway. Average speed is easy: divide total distance by total time. Calculus asks a bolder question: what is the exact speed at one frozen instant in time? By shrinking the time interval closer and closer to zero, we uncover the derivative.',
+                        takeaway: 'A derivative measures the instantaneous rate of change—visually represented as the slope of a tangent line.'
+                    },
+                    {
+                        title: '2. Area Under Curves & Integrals',
+                        duration: '12 min',
+                        content: 'If derivatives slice a function into instantaneous rates, integrals stitch infinitely thin slices back together. By summing millions of microscopic rectangles beneath a curve, we can calculate exact areas, volumes, and accumulated distance.',
+                        takeaway: 'Integration is the reverse process of differentiation (The Fundamental Theorem of Calculus).'
+                    },
+                    {
+                        title: '3. Optimization in the Real World',
+                        duration: '15 min',
+                        content: 'Whenever a curve reaches a peak or a valley, its tangent slope momentarily flattens to zero. Engineers and economists use this property to minimize manufacturing waste and maximize efficiency.',
+                        takeaway: 'Setting the first derivative equal to zero reveals local maximums and minimums.'
+                    }
+                ]
+            },
+            {
+                id: 'quantum-cosmos',
+                title: 'Quantum Mechanics & The Cosmos',
+                subject: 'Science',
+                level: 'Beginner Friendly',
+                duration: '5h 15m',
+                instructor: 'Prof. Marcus Vance',
+                description: 'Journey from subatomic wave-particle duality to black holes, relativity, and the expansion of spacetime.',
+                badgeColor: 'bg-emerald-100 text-emerald-700',
+                accentGradient: 'from-emerald-500 to-teal-500',
+                lessons: [
+                    {
+                        title: '1. Wave-Particle Duality',
+                        duration: '9 min',
+                        content: 'At everyday scales, billiard balls are particles and ocean ripples are waves. At the quantum scale, electrons and photons exhibit both behaviors simultaneously—traveling like probability waves until measured.',
+                        takeaway: 'Light and matter possess both wave-like and particle-like properties depending on how they are observed.'
+                    },
+                    {
+                        title: '2. Spacetime & General Relativity',
+                        duration: '14 min',
+                        content: 'Albert Einstein showed that gravity is not an invisible tether pulling objects together, but rather the curvature of four-dimensional spacetime caused by mass and energy.',
+                        takeaway: 'Matter tells spacetime how to curve, and curved spacetime tells matter how to move.'
+                    },
+                    {
+                        title: '3. Cosmic Microwave Background',
+                        duration: '11 min',
+                        content: 'Looking deep into space means looking backward in time. The faint glow of microwave radiation filling every direction of the sky is the thermal echo of the universe just 380,000 years after the Big Bang.',
+                        takeaway: 'The Cosmic Microwave Background (CMB) is the oldest light in the universe.'
+                    }
+                ]
+            },
+            {
+                id: 'algo-thinking',
+                title: 'Algorithms & Data Structures',
+                subject: 'Computer Science',
+                level: 'Intermediate',
+                duration: '6h 00m',
+                instructor: 'Priya Nair, M.S.',
+                description: 'Master Big-O notation, hash tables, binary trees, and graph traversal through intuitive problem solving.',
+                badgeColor: 'bg-violet-100 text-violet-700',
+                accentGradient: 'from-violet-600 to-indigo-500',
+                lessons: [
+                    {
+                        title: '1. Measuring Speed with Big-O',
+                        duration: '11 min',
+                        content: 'Instead of measuring runtime in seconds—which varies across computers—computer scientists use Big-O notation to describe how the number of steps grows as the input dataset scales.',
+                        takeaway: 'O(log n) binary search scales dramatically better than O(n²) nested loops on large datasets.'
+                    },
+                    {
+                        title: '2. The Magic of Hash Tables',
+                        duration: '13 min',
+                        content: 'A hash function transforms any key (like a username) into an array index in constant time. This allows near-instant lookups, making hash maps the backbone of databases and caches.',
+                        takeaway: 'Hash tables achieve O(1) average-case lookup, insertion, and deletion.'
+                    },
+                    {
+                        title: '3. Breadth-First vs. Depth-First Search',
+                        duration: '15 min',
+                        content: 'Graphs model social networks, maps, and web links. Breadth-First Search (BFS) explores layer by layer using a queue, while Depth-First Search (DFS) plunges down one branch at a time using a stack.',
+                        takeaway: 'Use BFS to find the shortest path in an unweighted graph.'
+                    }
+                ]
+            },
+            {
+                id: 'world-lit',
+                title: 'Storytelling & World Literature',
+                subject: 'Literature',
+                level: 'All Levels',
+                duration: '3h 45m',
+                instructor: 'Dr. Julian Mercer',
+                description: 'Analyze narrative archetypes, tragic heroes, and symbolism from Homer and Shakespeare to modern magical realism.',
+                badgeColor: 'bg-amber-100 text-amber-700',
+                accentGradient: 'from-amber-500 to-orange-500',
+                lessons: [
+                    {
+                        title: '1. The Hero’s Journey & Archetypes',
+                        duration: '8 min',
+                        content: 'Across centuries and continents, epics share recurring structural rhythms: the call to adventure, crossing the threshold, facing an ordeal, and returning transformed.',
+                        takeaway: 'Universal story structures help readers connect emotionally across diverse cultures and eras.'
+                    },
+                    {
+                        title: '2. Shakespeare’s Tragic Flaws',
+                        duration: '12 min',
+                        content: 'In tragedies like Macbeth and Hamlet, downfall rarely comes from pure external villainy—it emerges from an internal flaw (hamartia) such as unchecked ambition or paralyzing doubt.',
+                        takeaway: 'Dramatic tension peaks when a protagonist’s greatest strength becomes their fatal vulnerability.'
+                    },
+                    {
+                        title: '3. Magical Realism & Perspective',
+                        duration: '10 min',
+                        content: 'Pioneered by authors like Gabriel García Márquez, magical realism weaves fantastical elements seamlessly into realistic settings without questioning their existence.',
+                        takeaway: 'Magical realism treats extraordinary events as ordinary parts of everyday human experience.'
+                    }
+                ]
+            },
+            {
+                id: 'renaissance-revolutions',
+                title: 'The Renaissance to Modern Era',
+                subject: 'History',
+                level: 'Beginner Friendly',
+                duration: '4h 50m',
+                instructor: 'Prof. Clara Lindqvist',
+                description: 'Trace how the printing press, scientific revolution, and global trade reshaped human civilization.',
+                badgeColor: 'bg-rose-100 text-rose-700',
+                accentGradient: 'from-rose-500 to-pink-500',
+                lessons: [
+                    {
+                        title: '1. Gutenberg & The Information Explosion',
+                        duration: '9 min',
+                        content: 'Before movable type in 1440, copying a single book took scribes months. Within fifty years of Gutenberg’s press, millions of books circulated across Europe, fueling literacy and scientific debate.',
+                        takeaway: 'Lowering the cost of sharing ideas accelerates social, scientific, and political transformation.'
+                    },
+                    {
+                        title: '2. Silk Roads & Maritime Networks',
+                        duration: '13 min',
+                        content: 'Trade routes carried far more than silk, spices, and porcelain—they transmitted astronomy, mathematics, paper-making, and philosophies between East and West.',
+                        takeaway: 'Global interconnectedness drove cultural exchange centuries before modern telecommunications.'
+                    },
+                    {
+                        title: '3. The Industrial Turning Point',
+                        duration: '12 min',
+                        content: 'Steam engines and mechanized factories shifted humanity from agrarian village life to rapid urbanization, transforming labor, transportation, and living standards.',
+                        takeaway: 'Technological energy breakthroughs reshape daily work and societal organization.'
+                    }
+                ]
+            },
+            {
+                id: 'linear-algebra',
+                title: 'Linear Algebra for AI & Graphics',
+                subject: 'Mathematics',
+                level: 'Advanced',
+                duration: '5h 40m',
+                instructor: 'Dr. Elena Rostova',
+                description: 'Discover how vectors, matrices, and eigenvalues power 3D video games and modern neural networks.',
+                badgeColor: 'bg-blue-100 text-blue-700',
+                accentGradient: 'from-sky-500 to-brand-600',
+                lessons: [
+                    {
+                        title: '1. Vectors as Arrows & Data Lists',
+                        duration: '10 min',
+                        content: 'To a physicist, a vector is an arrow with length and direction. To a data scientist, it is an ordered list of features representing an image, word, or user preference.',
+                        takeaway: 'Vectors bridge geometric intuition and high-dimensional data representation.'
+                    },
+                    {
+                        title: '2. Matrices as Space Transformations',
+                        duration: '14 min',
+                        content: 'Multiplying a vector by a matrix stretches, rotates, or shears space itself. Every 3D rotation in a video game engine is powered by matrix multiplication.',
+                        takeaway: 'A matrix encodes a linear transformation of coordinate space.'
+                    },
+                    {
+                        title: '3. Eigenvectors: The Unchanging Axes',
+                        duration: '15 min',
+                        content: 'When space stretches or rotates, almost every vector changes direction—except special vectors called eigenvectors, which only scale in length.',
+                        takeaway: 'Eigenvectors reveal the principal axes of variance in complex datasets.'
+                    }
+                ]
+            }
+        ];
+
+        const studyItems = [
+            {
+                subject: 'Mathematics',
+                front: 'What does the first derivative of a function represent geometrically?',
+                back: 'The slope of the tangent line (instantaneous rate of change) at any given point on the curve.',
+                hint: 'Think about zooming into a curve until it looks like a straight line.',
+                options: [
+                    'The total area beneath the curve',
+                    'The slope of the tangent line at a point',
+                    'The y-intercept of the function',
+                    'The average value over an interval'
+                ],
+                correctIndex: 1
+            },
+            {
+                subject: 'Computer Science',
+                front: 'What is the average time complexity for looking up a key in a Hash Table?',
+                back: 'O(1) — Constant time, regardless of how many items are stored.',
+                hint: 'A hash function computes the memory bucket directly.',
+                options: ['O(n log n)', 'O(n)', 'O(log n)', 'O(1)'],
+                correctIndex: 3
+            },
+            {
+                subject: 'Science',
+                front: 'According to Einstein’s General Relativity, what causes the force of gravity?',
+                back: 'The curvature of four-dimensional spacetime caused by mass and energy.',
+                hint: 'Imagine a heavy bowling ball resting on a stretched trampoline.',
+                options: [
+                    'Magnetic attraction between planetary cores',
+                    'The curvature of spacetime by mass and energy',
+                    'Atmospheric pressure pushing objects downward',
+                    'Friction against the cosmic ether'
+                ],
+                correctIndex: 1
+            },
+            {
+                subject: 'Literature',
+                front: 'What is "Hamartia" in classical tragedy?',
+                back: 'A protagonist’s fatal flaw or error in judgment that leads to their downfall.',
+                hint: 'Examples include Macbeth’s ambition or Achilles’ pride.',
+                options: [
+                    'A sudden happy resolution at the end',
+                    'A poem written in fourteen lines',
+                    'A tragic hero’s fatal flaw or error in judgment',
+                    'The opening monologue of a play'
+                ],
+                correctIndex: 2
+            },
+            {
+                subject: 'History',
+                front: 'How did Johannes Gutenberg’s 1440 invention transform Europe?',
+                back: 'Movable-type printing dramatically lowered book costs, accelerating literacy, science, and the spread of ideas.',
+                hint: 'Before this, manuscripts had to be copied by hand.',
+                options: [
+                    'It introduced steam-powered locomotives',
+                    'Movable-type printing enabled mass production of books',
+                    'It mapped sea routes around Africa',
+                    'It invented the magnetic compass'
+                ],
+                correctIndex: 1
+            },
+            {
+                subject: 'Computer Science',
+                front: 'Which graph traversal algorithm guarantees the shortest path in an unweighted graph?',
+                back: 'Breadth-First Search (BFS), because it explores nodes layer by layer.',
+                hint: 'It uses a First-In, First-Out (FIFO) queue.',
+                options: [
+                    'Depth-First Search (DFS)',
+                    'Breadth-First Search (BFS)',
+                    'Bubble Sort',
+                    'Binary Search Tree In-Order Traversal'
+                ],
+                correctIndex: 1
+            },
+            {
+                subject: 'Science',
+                front: 'What is the Cosmic Microwave Background (CMB)?',
+                back: 'Faint thermal radiation left over from the early universe, emitted ~380,000 years after the Big Bang.',
+                hint: 'It fills all directions of the observable universe.',
+                options: [
+                    'Radiation emitted exclusively by black holes',
+                    'Solar wind colliding with Earth’s atmosphere',
+                    'Relic thermal radiation from the early universe',
+                    'Light reflected off the Oort Cloud'
+                ],
+                correctIndex: 2
+            },
+            {
+                subject: 'Mathematics',
+                front: 'What is an Eigenvector of a linear transformation?',
+                back: 'A non-zero vector that only changes in scale (not direction) when a matrix transformation is applied.',
+                hint: 'The prefix "eigen-" means "own" or "characteristic" in German.',
+                options: [
+                    'A vector that always rotates by 90 degrees',
+                    'A vector whose direction remains unchanged under transformation',
+                    'A vector with zero magnitude',
+                    'The cross product of two perpendicular planes'
+                ],
+                correctIndex: 1
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        const state = {
+            selectedSubject: 'All',
+            searchQuery: '',
+            xp: 450,
+            // Pre-populate a couple of completed lessons so progress tracking is immediately visible
+            completedLessons: new Set(['calc-foundations-0', 'calc-foundations-1', 'quantum-cosmos-0', 'algo-thinking-0']),
+            activeModalCourseId: null,
+            activeLessonIndex: 0,
+            // Study Studio State
+            studyDeckFilter: 'all',
+            studyMode: 'flashcard', // 'flashcard' | 'quiz'
+            fcIndex: 0,
+            fcFlipped: false,
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        // ==========================================
+        // 3. HELPER & UI FEEDBACK FUNCTIONS
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-slate-900 text-white border-slate-700' : 'bg-brand-600 text-white border-brand-500';
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'sparkles' : 'info'}" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function addXP(amount, reason) {
+            state.xp += amount;
+            document.getElementById('nav-xp').textContent = `${state.xp} XP`;
+            document.getElementById('mobile-xp').textContent = `${state.xp} XP Earned`;
+            showToast(`+${amount} XP — ${reason}`);
+        }
+
+        function getCourseProgress(course) {
+            let completed = 0;
+            course.lessons.forEach((_, idx) => {
+                if (state.completedLessons.has(`${course.id}-${idx}`)) {
+                    completed++;
+                }
+            });
+            return {
+                completed,
+                total: course.lessons.length,
+                percent: Math.round((completed / course.lessons.length) * 100)
+            };
+        }
+
+        function updateOverallProgress() {
+            let totalLessons = 0;
+            let totalCompleted = 0;
+            coursesData.forEach(course => {
+                const prog = getCourseProgress(course);
+                totalLessons += prog.total;
+                totalCompleted += prog.completed;
+            });
+            const overallPercent = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
+            document.getElementById('overall-progress-bar').style.width = `${overallPercent}%`;
+            document.getElementById('overall-progress-text').textContent = `${overallPercent}% (${totalCompleted}/${totalLessons})`;
+        }
+
+        // ==========================================
+        // 4. RENDER SUBJECTS & COURSES
+        // ==========================================
+        function renderSubjects() {
+            const grid = document.getElementById('subject-cards-grid');
+            grid.innerHTML = subjectsData.map(sub => {
+                const isSelected = state.selectedSubject === sub.id;
+                const count = sub.id === 'All'
+                    ? coursesData.length
+                    : coursesData.filter(c => c.subject === sub.id).length;
+
+                return `
+                    <button 
+                        type="button"
+                        data-subject="${sub.id}"
+                        class="subject-card-btn group text-left p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                            isSelected 
+                                ? `bg-white border-brand-500 ring-2 ${sub.ring} shadow-md` 
+                                : 'bg-white border-slate-200/90 hover:border-brand-300 hover:shadow-sm'
+                        }"
+                    >
+                        <div class="w-11 h-11 rounded-xl ${sub.color} flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                            <i data-lucide="${sub.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-sm sm:text-base text-slate-900 leading-tight">${sub.name}</div>
+                            <div class="text-xs text-slate-500 mt-1">${count} ${count === 1 ? 'Course' : 'Courses'}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.subject-card-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.selectedSubject = btn.dataset.subject;
+                    renderSubjects();
+                    renderCourses();
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderCourses() {
+            const grid = document.getElementById('courses-grid');
+            const emptyState = document.getElementById('no-courses-state');
+            const countBadge = document.getElementById('course-count-badge');
+
+            const query = state.searchQuery.trim().toLowerCase();
+            const filtered = coursesData.filter(course => {
+                const matchesSubject = state.selectedSubject === 'All' || course.subject === state.selectedSubject;
+                const matchesQuery = !query ||
+                    course.title.toLowerCase().includes(query) ||
+                    course.subject.toLowerCase().includes(query) ||
+                    course.description.toLowerCase().includes(query) ||
+                    course.lessons.some(l => l.title.toLowerCase().includes(query));
+                return matchesSubject && matchesQuery;
+            });
+
+            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Course' : 'Courses'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filtered.map(course => {
+                    const prog = getCourseProgress(course);
+                    const isComplete = prog.percent === 100;
+
+                    return `
+                        <article class="group bg-white rounded-3xl border border-slate-200/90 hover:border-brand-300 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all flex flex-col overflow-hidden">
+                            <!-- Top Gradient Banner -->
+                            <div class="h-2.5 w-full bg-gradient-to-r ${course.accentGradient}"></div>
+
+                            <div class="p-6 flex-1 flex flex-col">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${course.badgeColor}">
+                                        ${course.subject}
+                                    </span>
+                                    <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                        ${course.duration}
+                                    </span>
+                                </div>
+
+                                <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-brand-600 transition-colors">
+                                    ${course.title}
+                                </h3>
+
+                                <p class="text-sm text-slate-600 mt-2 line-clamp-2 flex-1">
+                                    ${course.description}
+                                </p>
+
+                                <!-- Instructor & Level -->
+                                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                                    <span class="font-medium text-slate-700">${course.instructor}</span>
+                                    <span>${course.level}</span>
+                                </div>
+
+                                <!-- Progress Bar -->
+                                <div class="mt-4">
+                                    <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                        <span class="${isComplete ? 'text-emerald-600' : 'text-slate-600'}">
+                                            ${isComplete ? 'Completed!' : `${prog.completed}/${prog.total} Lessons`}
+                                        </span>
+                                        <span class="text-slate-800">${prog.percent}%</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full ${isComplete ? 'bg-emerald-500' : 'bg-brand-600'} rounded-full transition-all duration-500" style="width: ${prog.percent}%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- CTA Button -->
+                                <button 
+                                    type="button"
+                                    data-course-id="${course.id}"
+                                    class="open-course-btn mt-5 w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
+                                        isComplete
+                                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                                            : 'bg-slate-900 text-white hover:bg-brand-600'
+                                    }"
+                                >
+                                    <i data-lucide="${prog.completed > 0 ? 'play-circle' : 'book-open'}" class="w-4 h-4"></i>
+                                    <span>${isComplete ? 'Review Lessons' : prog.completed > 0 ? 'Continue Learning' : 'Start Course'}</span>
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            document.querySelectorAll('.open-course-btn').forEach(btn => {
+                btn.addEventListener('click', () => openCourseModal(btn.dataset.courseId));
+            });
+
+            updateOverallProgress();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. COURSE LESSON MODAL LOGIC
+        // ==========================================
+        function openCourseModal(courseId) {
+            const course = coursesData.find(c => c.id === courseId);
+            if (!course) return;
+
+            state.activeModalCourseId = courseId;
+            // Default to first incomplete lesson, or lesson 0
+            const firstIncomplete = course.lessons.findIndex((_, idx) => !state.completedLessons.has(`${course.id}-${idx}`));
+            state.activeLessonIndex = firstIncomplete !== -1 ? firstIncomplete : 0;
+
+            renderModalContent();
+            document.getElementById('course-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeCourseModal() {
+            document.getElementById('course-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            state.activeModalCourseId = null;
+        }
+
+        function renderModalContent() {
+            const course = coursesData.find(c => c.id === state.activeModalCourseId);
+            if (!course) return;
+
+            const lesson = course.lessons[state.activeLessonIndex];
+            const prog = getCourseProgress(course);
+            const lessonKey = `${course.id}-${state.activeLessonIndex}`;
+            const isLessonDone = state.completedLessons.has(lessonKey);
+
+            document.getElementById('modal-subject-tag').textContent = course.subject;
+            document.getElementById('modal-level-tag').textContent = `${course.level} • ${course.instructor}`;
+            document.getElementById('modal-course-title').textContent = course.title;
+
+            document.getElementById('modal-progress-label').textContent = `${prog.percent}% Completed (${prog.completed}/${prog.total})`;
+            document.getElementById('modal-progress-bar').style.width = `${prog.percent}%`;
+
+            // Render Lesson Tabs
+            const tabsContainer = document.getElementById('modal-lesson-tabs');
+            tabsContainer.innerHTML = course.lessons.map((l, idx) => {
+                const done = state.completedLessons.has(`${course.id}-${idx}`);
+                const active = idx === state.activeLessonIndex;
+                return `
+                    <button 
+                        type="button"
+                        data-lesson-idx="${idx}"
+                        class="modal-lesson-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all ${
+                            active
+                                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                                : done
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }"
+                    >
+                        <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                        <span>Lesson ${idx + 1}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.modal-lesson-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    state.activeLessonIndex = Number(tab.dataset.lessonIdx);
+                    renderModalContent();
+                });
+            });
+
+            // Lesson Body
+            document.getElementById('lesson-title').textContent = lesson.title;
+            document.getElementById('lesson-duration').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> ${lesson.duration} read`;
+            document.getElementById('lesson-body').textContent = lesson.content;
+            document.getElementById('lesson-takeaway').textContent = lesson.takeaway;
+
+            // Complete Button State
+            const completeBtn = document.getElementById('toggle-lesson-complete-btn');
+            if (isLessonDone) {
+                completeBtn.className = 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors';
+                completeBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span>Completed (Undo)</span>`;
+            } else {
+                completeBtn.className = 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors';
+                completeBtn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i><span>Mark Lesson Complete (+25 XP)</span>`;
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE STUDY STUDIO (FLASHCARDS & QUIZ)
+        // ==========================================
+        function getActiveDeck() {
+            if (state.studyDeckFilter === 'all') return studyItems;
+            const filtered = studyItems.filter(item => item.subject === state.studyDeckFilter);
+            return filtered.length > 0 ? filtered : studyItems;
+        }
+
+        function renderFlashcard() {
+            const deck = getActiveDeck();
+            if (state.fcIndex >= deck.length) state.fcIndex = 0;
+            if (state.fcIndex < 0) state.fcIndex = deck.length - 1;
+
+            const card = deck[state.fcIndex];
+            const box = document.getElementById('flashcard-box');
+
+            document.getElementById('fc-subject-badge').textContent = card.subject;
+            document.getElementById('fc-counter').textContent = `Card ${state.fcIndex + 1} of ${deck.length}`;
+
+            if (state.fcFlipped) {
+                box.classList.remove('from-white', 'to-slate-50', 'border-slate-200');
+                box.classList.add('from-brand-50', 'to-indigo-50/70', 'border-brand-400');
+                document.getElementById('fc-side-label').textContent = 'Answer & Explanation';
+                document.getElementById('fc-side-label').className = 'absolute top-4 left-5 text-[11px] font-bold uppercase tracking-widest text-brand-600';
+                document.getElementById('fc-content').textContent = card.back;
+                document.getElementById('fc-hint').textContent = '';
+            } else {
+                box.classList.add('from-white', 'to-slate-50', 'border-slate-200');
+                box.classList.remove('from-brand-50', 'to-indigo-50/70', 'border-brand-400');
+                document.getElementById('fc-side-label').textContent = 'Question / Prompt';
+                document.getElementById('fc-side-label').className = 'absolute top-4 left-5 text-[11px] font-bold uppercase tracking-widest text-slate-400';
+                document.getElementById('fc-content').textContent = card.front;
+                document.getElementById('fc-hint').textContent = `Hint: ${card.hint}`;
+            }
+        }
+
+        function renderQuiz() {
+            const deck = getActiveDeck();
+            if (state.quizIndex >= deck.length) state.quizIndex = 0;
+            const item = deck[state.quizIndex];
+
+            state.quizAnswered = false;
+            document.getElementById('quiz-subject-badge').textContent = item.subject;
+            document.getElementById('quiz-progress-text').textContent = `Question ${state.quizIndex + 1} of ${deck.length}`;
+            document.getElementById('quiz-score').textContent = `${state.quizScore} / ${deck.length}`;
+            document.getElementById('quiz-question-text').textContent = item.front;
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = item.options.map((opt, idx) => `
+                <button 
+                    type="button"
+                    data-opt-idx="${idx}"
+                    class="quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 font-medium text-sm sm:text-base text-slate-800 transition-all flex items-center justify-between gap-3"
+                >
+                    <span class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <span>${opt}</span>
+                    </span>
+                    <span class="option-status-icon"></span>
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.quiz-option-btn').forEach(btn => {
+                btn.addEventListener('click', () => handleQuizAnswer(Number(btn.dataset.optIdx)));
+            });
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const deck = getActiveDeck();
+            const item = deck[state.quizIndex];
+            const isCorrect = selectedIdx === item.correctIndex;
+
+            if (isCorrect) {
+                state.quizScore++;
+                addXP(20, 'Correct Quiz Answer!');
+            }
+
+            document.getElementById('quiz-score').textContent = `${state.quizScore} / ${deck.length}`;
+
+            const buttons = document.querySelectorAll('.quiz-option-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-brand-400', 'hover:bg-brand-50/40');
+                if (idx === item.correctIndex) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                    btn.querySelector('.option-status-icon').innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+                    btn.querySelector('.option-status-icon').innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+                }
+            });
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+            if (isCorrect) {
+                feedback.classList.add('bg-emerald-100', 'text-emerald-900');
+                feedback.innerHTML = `<strong>Spot on!</strong> ${item.back}`;
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-900');
+                feedback.innerHTML = `<strong>Not quite.</strong> ${item.back}`;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = state.quizIndex + 1 < deck.length
+                ? `Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>`
+                : `Finish & Restart Deck <i data-lucide="rotate-ccw" class="w-4 h-4"></i>`;
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 7. EVENT LISTENERS & INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Nav Toggle
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Search Input & Quick Tags
+            const searchInput = document.getElementById('course-search-input');
+            const clearSearchBtn = document.getElementById('clear-search-btn');
+
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+                renderCourses();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                state.searchQuery = '';
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                renderCourses();
+            });
+
+            document.getElementById('hero-explore-btn').addEventListener('click', () => {
+                document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            document.querySelectorAll('.quick-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const q = tag.dataset.query;
+                    state.searchQuery = q;
+                    state.selectedSubject = 'All';
+                    searchInput.value = q;
+                    clearSearchBtn.classList.remove('hidden');
+                    renderSubjects();
+                    renderCourses();
+                    document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            // Filter Reset Buttons
+            const resetFilters = () => {
+                state.selectedSubject = 'All';
+                state.searchQuery = '';
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                renderSubjects();
+                renderCourses();
+            };
+            document.getElementById('reset-filter-btn').addEventListener('click', resetFilters);
+            document.getElementById('empty-reset-btn').addEventListener('click', resetFilters);
+
+            // Footer Subject Links
+            document.querySelectorAll('.footer-subject-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    state.selectedSubject = link.dataset.footerSubject;
+                    renderSubjects();
+                    renderCourses();
+                });
+            });
+
+            // Course Modal Events
+            document.getElementById('close-modal-btn').addEventListener('click', closeCourseModal);
+            document.getElementById('course-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'course-modal') closeCourseModal();
+            });
+
+            document.getElementById('toggle-lesson-complete-btn').addEventListener('click', () => {
+                const course = coursesData.find(c => c.id === state.activeModalCourseId);
+                if (!course) return;
+                const key = `${course.id}-${state.activeLessonIndex}`;
+
+                if (state.completedLessons.has(key)) {
+                    state.completedLessons.delete(key);
+                    showToast('Lesson marked as incomplete', 'info');
+                } else {
+                    state.completedLessons.add(key);
+                    addXP(25, 'Lesson Completed!');
+                    // Advance to next lesson automatically if available
+                    if (state.activeLessonIndex + 1 < course.lessons.length) {
+                        state.activeLessonIndex++;
+                    }
+                }
+                renderModalContent();
+                renderCourses();
+            });
+
+            document.getElementById('practice-deck-btn').addEventListener('click', () => {
+                const course = coursesData.find(c => c.id === state.activeModalCourseId);
+                if (course) {
+                    state.studyDeckFilter = course.subject;
+                    document.getElementById('deck-selector').value = course.subject;
+                    state.fcIndex = 0;
+                    state.fcFlipped = false;
+                    state.quizIndex = 0;
+                    state.quizScore = 0;
+                    renderFlashcard();
+                    renderQuiz();
+                }
+                closeCourseModal();
+                document.getElementById('study-studio').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Study Studio Events
+            const flipCard = () => {
+                state.fcFlipped = !state.fcFlipped;
+                renderFlashcard();
+            };
+
+            document.getElementById('flashcard-box').addEventListener('click', flipCard);
+            document.getElementById('flashcard-box').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    flipCard();
+                }
+            });
+            document.getElementById('fc-flip-btn').addEventListener('click', flipCard);
+
+            document.getElementById('fc-prev-btn').addEventListener('click', () => {
+                state.fcIndex--;
+                state.fcFlipped = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('fc-next-btn').addEventListener('click', () => {
+                state.fcIndex++;
+                state.fcFlipped = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('fc-mastered-btn').addEventListener('click', () => {
+                addXP(15, 'Concept Mastered!');
+                state.fcIndex++;
+                state.fcFlipped = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('deck-selector').addEventListener('change', (e) => {
+                state.studyDeckFilter = e.target.value;
+                state.fcIndex = 0;
+                state.fcFlipped = false;
+                state.quizIndex = 0;
+                state.quizScore = 0;
+                renderFlashcard();
+                renderQuiz();
+            });
+
+            // Switch between Flashcards & Quiz Mode
+            const modeFlashcardBtn = document.getElementById('mode-flashcard-btn');
+            const modeQuizBtn = document.getElementById('mode-quiz-btn');
+            const flashcardView = document.getElementById('flashcard-view');
+            const quizView = document.getElementById('quiz-view');
+
+            modeFlashcardBtn.addEventListener('click', () => {
+                state.studyMode = 'flashcard';
+                modeFlashcardBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white shadow transition-all flex items-center justify-center gap-1.5';
+                modeQuizBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                flashcardView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                renderFlashcard();
+            });
+
+            modeQuizBtn.addEventListener('click', () => {
+                state.studyMode = 'quiz';
+                modeQuizBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white shadow transition-all flex items-center justify-center gap-1.5';
+                modeFlashcardBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                quizView.classList.remove('hidden');
+                flashcardView.classList.add('hidden');
+                renderQuiz();
+            });
+
+            document.getElementById('quiz-next-btn').addEventListener('click', () => {
+                const deck = getActiveDeck();
+                if (state.quizIndex + 1 < deck.length) {
+                    state.quizIndex++;
+                } else {
+                    showToast(`Quiz Complete! Final Score: ${state.quizScore}/${deck.length}`);
+                    state.quizIndex = 0;
+                    state.quizScore = 0;
+                }
+                renderQuiz();
+            });
+
+            document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+                state.quizIndex = 0;
+                state.quizScore = 0;
+                renderQuiz();
+            });
+
+            // Initial Render
+            renderSubjects();
+            renderCourses();
+            renderFlashcard();
+            renderQuiz();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
